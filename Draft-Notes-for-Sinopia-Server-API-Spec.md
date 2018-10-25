@@ -1,4 +1,6 @@
+WIP Swagger version: https://github.com/LD4P/sinopia_server/blob/master/swagger.yaml
 
+See resource models here: https://ld4p.github.io/sinopia/models
 
 #### GET
 * Support HTTP GET method for resources.
