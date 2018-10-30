@@ -8,14 +8,14 @@
 - [X] Follows adequate developer & devOps practices (e.g. actually has tests, has maintainer[s], has deployment strategies, etc.)
 - [X] Supports Postgres database for back-end
 - [X] Messaging mechanism for materializing or updating materializations of data at the resource and group levels in things like search indices
-- [] Supports passing in multiple, possibly unnamed, possibly pointing to each other resources in one request for CRUD (or some way to break that multiple resources up) 
+- [ ] Supports passing in multiple, possibly unnamed, possibly pointing to each other resources in one request for CRUD (or some way to break that multiple resources up) 
   - Trellis can't do this natively? Want to add this as an extension to Trellis, as some sort of class that is always called upon to break apart multi-resource (multi-subject) JSON-LD into multiple database calls / records.
   - This requires the following question (identifier minting) to occur in the client, or if not, then we write our own subset of RDF serialization specification that allows arrays of RDF resources with internal pointers (a la BFE's current output).
-- [] Supports minting of identifiers with UUIDs or other independently-minted identifiers
+- [ ] Supports minting of identifiers with UUIDs or other independently-minted identifiers
   - Based on the above, requesting this become UUIDs that are applied in the client.
 - [X] Authorizations based on user's authentication (JWT or basic auth or whatever) & web ACL docs (following full HTTP expectations) that indicate what a user can perform on resources within a group. Will also need an administrator set of permissions for actions on Groups themselves.
   - Trellis expects users to be represented by WebIDs, however these can be "fake" (i.e. consistent but not resolvable).
-- [] Support for export of all resources within a group (not including webacl documents).
+- [ ] Support for export of all resources within a group (not including webacl documents).
   - Trellis doesn't support this. Will need an add this, possibly as a simple, "side car" Postgres export script / app.
-- [] Generates provenance / history of who changes what (in logs? related to memento? in notifications?)
+- [ ] Generates provenance / history of who changes what (in logs? related to memento? in notifications?)
   - Seems like LDN captures this at the granularity we need, and pointing possibly to Memento versions of the resource *if we can add a timestamp to the LDN notification*. We would want these notifications to go to a SQS queue, so that needs to be added to Trellis.
