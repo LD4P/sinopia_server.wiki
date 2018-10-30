@@ -32,5 +32,6 @@ For the server's primary LDP functions (i.e. Linked Data ReST API), we plan to u
   - Seems like LDN captures this at the granularity we need, and pointing possibly to Memento versions of the resource *if we can add a timestamp to the LDN notification*. We would want these notifications to go to a SQS queue, so that needs to be added to Trellis (current implementation of which only emits JMS and Kafka messages).
 - [X] Some way to easily deploy this server code (including Trellis and any extensions) to a ECS cluster that connects to an external database (RDS) and leverages Docker to ship the image.
   - Dockerize the `trellis-ext-db` pre-packaged binary release and JVM (8 or higher) to run the binary
+    - or dockerize our custom build if we're deploying our forked version of `trellis-ext-db`
   - Have way for docker image to connect to AWS RDS (postgres) over trellis configs for jdbc URL
   - Support keeping core permissions seed data to be re-added after all Postgres wipes, independent of `trellis-ext-db` (aka server application) re-deploys (i.e. always seed a fresh Postgres database with the core administrators that can act on the top-level container, e.g. `/repository/`)
