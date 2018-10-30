@@ -1,3 +1,14 @@
+# Selections
+
+For the server's primary LDP functions (i.e. Linked Data ReST API), we plan to use a Trellis ([trellis-ext-db]()) implementation that writes to a Postgres database and supports LDN messaging. This selection is based on the criteria below, and it requires some extensions to the codebase or changes in expectations for clients (primarily around identifier minting). We still expect that this server will be deployed to AWS (updated architectural diagram forthcoming) using Docker and ECS. 
+
+# Outstanding Work
+- [ ] Finish Swagger Specification for Sinopia Server
+- [ ] Write sample payload data & HTTP requests (using cURL) for all routes in the above Swagger specification.
+- [ ] Update AWS Architectural / infrastructure diagrams to reflect new selection
+- [ ] Dockerize our fork of the codebase as it stands; 
+- [ ] Write extensions or shims:
+
 # Server Requirements
 
 * Server that feeds a ReST API to CRUD Groups & Resources within those Groups with appropriate User-based Authorizations applied at the Group-level
