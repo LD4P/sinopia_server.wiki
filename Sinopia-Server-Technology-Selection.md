@@ -29,7 +29,7 @@ For the server's primary LDP functions (i.e. Linked Data ReST API), we plan to u
 - [ ] Support for export of all resources within a group (not including webacl documents).
   - Trellis doesn't support this. Will need an add this, possibly as a simple, "side car" Postgres export script / app.
 - [ ] Generates provenance / history of who changes what (in logs? related to memento? in notifications?)
-  - Seems like LDN captures this at the granularity we need, and pointing possibly to Memento versions of the resource *if we can add a timestamp to the LDN notification*. We would want these notifications to go to a SQS queue, so that needs to be added to Trellis.
+  - Seems like LDN captures this at the granularity we need, and pointing possibly to Memento versions of the resource *if we can add a timestamp to the LDN notification*. We would want these notifications to go to a SQS queue, so that needs to be added to Trellis (current implementation of which only emits JMS and Kafka messages).
 - [X] Some way to easily deploy this server code (including Trellis and any extensions) to a ECS cluster that connects to an external database (RDS) and leverages Docker to ship the image.
   - Dockerize the `trellis-ext-db` pre-packaged binary release and JVM (8 or higher) to run the binary
   - Have way for docker image to connect to AWS RDS (postgres) over trellis configs for jdbc URL
