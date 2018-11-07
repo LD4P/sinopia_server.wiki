@@ -8,7 +8,7 @@ _FYI: All mentions of Trellis below mean a running instance of `trellis-db` (the
 
 # Base Container
 
-Upon spinning up an instance of Trellis, there is an automatically-created base container (LDP basic container) at http://localhost:8080/.
+Upon spinning up an instance of Trellis, there is an automatically-created base container (LDP basic container) at http://localhost:8080/ (referenced as `trellis:data/` in the Postgres resources table).
 
 ## Get Base Container Resource Data
 
@@ -168,7 +168,7 @@ Metadata to be put on the base container [`fixtures/pcc.jsonld`](../blob/master/
 Command to create a PCC Group (`ldp:BasicContainer`) with the above data:
 
 ```
-$ curl -i -X POST --data-binary @fixtures/pcc.jsonld -H "Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel='type'" -H "Content-Type:application/ld+json" -H "Slug:pcc" http://localhost:8080/ -u cmharlow:S3cr3t!
+$ curl -i -X POST --data-binary @fixtures/pcc.jsonld -H 'Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"' -H "Content-Type:application/ld+json" -H "Slug:pcc" http://localhost:8080/ -u cmharlow:S3cr3t!
 $ HTTP/1.1 201 Created
   Date: Thu, 01 Nov 2018 19:23:22 GMT
   Location: http://localhost:8080/pcc
@@ -178,7 +178,36 @@ $ HTTP/1.1 201 Created
   Content-Length: 0
 ```
 
-There is also data for creating a Stanford Group, Cornell Group, and Columbia Group.
+_Note that the Header field for the BasicContainer link needs to be formatted **as so**, because if it cannot be understood, Trellis will default to an option that doesn't support POST operations against it (so the following commands won't work)._
+
+There is also data for creating a Stanford Group, Cornell Group, and Columbia Group:
+
+```
+$ curl -i -X POST --data-binary @fixtures/cornell.jsonld -H 'Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"' -H "Content-Type:application/ld+json" -H "Slug:cornell" http://localhost:8080/ -u cmharlow:S3cr3t!
+$ HTTP/1.1 201 Created
+  Date: Tue, 06 Nov 2018 23:53:39 GMT
+  Location: http://localhost:8080/cornell
+  Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
+  Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"
+  Link: <http://localhost:8080/?ext=acl>; rel="acl"
+  Content-Length: 0
+$ curl -i -X POST --data-binary @fixtures/stanford.jsonld -H 'Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"' -H "Content-Type:application/ld+json" -H "Slug:stanford" http://localhost:8080/ -u cmharlow:S3cr3t!
+$ HTTP/1.1 201 Created
+  Date: Tue, 06 Nov 2018 23:54:16 GMT
+  Location: http://localhost:8080/stanford
+  Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
+  Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"
+  Link: <http://localhost:8080/?ext=acl>; rel="acl"
+  Content-Length: 0
+$ curl -i -X POST --data-binary @fixtures/columbia.jsonld -H 'Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"' -H "Content-Type:application/ld+json" -H "Slug:columbia" http://localhost:8080/ -u cmharlow:S3cr3t!
+$ HTTP/1.1 201 Created
+  Date: Tue, 06 Nov 2018 23:54:32 GMT
+  Location: http://localhost:8080/columbia
+  Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
+  Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"
+  Link: <http://localhost:8080/?ext=acl>; rel="acl"
+  Content-Length: 0
+```
 
 ## Update Data on Group Container
 
@@ -188,13 +217,13 @@ Command to update data on the Group with the above data:
 
 ```
 $ curl -i -X PUT --data-binary @fixtures/pcc-updated.jsonld -H "Content-Type:application/ld+json" http://localhost:8080/pcc -u cmharlow:S3cr3t!
-$ HTTP/1.1 201 Created
-  Date: Thu, 01 Nov 2018 19:23:22 GMT
-  Location: http://localhost:8080/pcc
+$ HTTP/1.1 204 No Content
+  Date: Wed, 07 Nov 2018 00:05:31 GMT
   Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
   Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"
-  Link: <http://localhost:8080/?ext=acl>; rel="acl"
-  Content-Length: 0
+  Link: <http://www.w3.org/ns/ldp#Container>; rel="type"
+  Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"
+  Link: <http://localhost:8080/pcc?ext=acl>; rel="acl"
 ```
 
 Get a Memento historical version of that Group (look for previous version Memento URIs in the header of a GET response on `http://localhost:8080/pcc`):
@@ -275,7 +304,12 @@ Command to add ACL permissions (above) on the Stanford Group:
 
 ```
 $ curl -i -X PUT --data-binary @fixtures/stanford-acl.jsonld -H "Content-Type: application/ld+json" "http://localhost:8080/stanford?ext=acl" -u cmharlow:S3cr3t!
-$
+$ HTTP/1.1 100 Continue
+
+  HTTP/1.1 204 No Content
+  Date: Tue, 06 Nov 2018 23:58:20 GMT
+  Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
+  Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"
 ```
 
 # Resources (RDF Sources)
@@ -286,10 +320,10 @@ Metadata for a resource to be created within the Stanford group: [`fixtures/reso
 Command to create the Resource with the above data in the Stanford group:
 
 ```
-$ curl -i -X POST --data-binary @fixtures/resource1.jsonld -H "Link: <http://www.w3.org/ns/ldp#RDFSource>; rel='type'" -H "Content-Type: application/ld+json" http://localhost:8080/stanford -u 'suntzu:S6ntz6?'
+$ curl -i -X POST --data-binary @fixtures/resource1.jsonld -H 'Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"' -H "Content-Type: application/ld+json" http://localhost:8080/stanford -u 'suntzu:S6ntz6?'
 $ HTTP/1.1 201 Created
-  Date: Fri, 02 Nov 2018 22:41:23 GMT
-  Location: http://localhost:8080/stanford/21bd6d6f-0f36-4ac7-8f3e-35bb9a80c7c5
+  Date: Wed, 07 Nov 2018 00:07:01 GMT
+  Location: http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b
   Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
   Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"
   Link: <http://localhost:8080/stanford?ext=acl>; rel="acl"
@@ -301,32 +335,34 @@ $ HTTP/1.1 201 Created
 The Trellis server, when provided JSON-LD for creating a new resource without a specified resource URI (or slug in the cURL command) will assign a UUID. Look for the resource URI minted in the `Location` key in the POST response header (see above as an example).
 
 ```
-$ curl -i http://localhost:8080/stanford/21bd6d6f-0f36-4ac7-8f3e-35bb9a80c7c5
+$ curl -i http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b
 $ HTTP/1.1 200 OK
-  Date: Fri, 02 Nov 2018 22:45:22 GMT
-  Last-Modified: Fri, 02 Nov 2018 22:41:23 GMT
+  Date: Wed, 07 Nov 2018 00:07:30 GMT
+  Last-Modified: Wed, 07 Nov 2018 00:07:01 GMT
   Vary: Accept
   Vary: Prefer
   Vary: Accept-Datetime
   Content-Type: text/turtle
   Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
   Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"
-  Link: <http://localhost:8080/stanford/21bd6d6f-0f36-4ac7-8f3e-35bb9a80c7c5>; rel="self"
-  Link: <http://localhost:8080/stanford/21bd6d6f-0f36-4ac7-8f3e-35bb9a80c7c5>; rel="original timegate"
-  Link: <http://localhost:8080/stanford/21bd6d6f-0f36-4ac7-8f3e-35bb9a80c7c5?ext=timemap>; rel="timemap"; from="Fri, 2 Nov 2018 22:41:23 GMT"; until="Fri, 2 Nov 2018 22:45:22 GMT"; type="application/link-format"
-  Link: <http://localhost:8080/stanford/21bd6d6f-0f36-4ac7-8f3e-35bb9a80c7c5?version=1541198483000>; rel="memento"; datetime="Fri, 2 Nov 2018 22:41:23 GMT"
-  Link: <http://localhost:8080/stanford/21bd6d6f-0f36-4ac7-8f3e-35bb9a80c7c5?ext=acl>; rel="acl"
+  Link: <http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b>; rel="self"
+  Link: <http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b>; rel="original timegate"
+  Link: <http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b?ext=timemap>; rel="timemap"; from="Wed, 7 Nov 2018 00:07:01 GMT"; until="Wed, 7 Nov 2018 00:07:30 GMT"; type="application/link-format"
+  Link: <http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b?version=1541549221000>; rel="memento"; datetime="Wed, 7 Nov 2018 00:07:01 GMT"
+  Link: <http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b?ext=acl>; rel="acl"
   Accept-Patch: application/sparql-update
-  Link-Template: <http://localhost:8080/stanford/21bd6d6f-0f36-4ac7-8f3e-35bb9a80c7c5{?version}>; rel="http://mementoweb.org/ns#Memento"
-  Link-Template: <http://localhost:8080/stanford/21bd6d6f-0f36-4ac7-8f3e-35bb9a80c7c5{?subject,predicate,object}>; rel="http://www.w3.org/ns/ldp#RDFSource"
-  ETag: W/"398e93d7a7d8e675d009b32c3afbc554"
+  Link-Template: <http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b{?version}>; rel="http://mementoweb.org/ns#Memento"
+  Link-Template: <http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b{?subject,predicate,object}>; rel="http://www.w3.org/ns/ldp#RDFSource"
+  ETag: W/"46782aa276dfe5a35e788161a4a5fb12"
   Allow: GET,HEAD,OPTIONS,PATCH,PUT,DELETE
   Cache-Control: no-transform, must-revalidate, max-age=86400
   Vary: Accept-Encoding
-  Content-Length: 873
+  Content-Length: 982
 
   @prefix schema:  <http://schema.org/> .
+  @prefix bf:  <http://id.loc.gov/ontologies/bibframe/> .
   @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+  @prefix wikiba:  <http://wikiba.se/ontology-beta#> .
   @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
   @prefix memento:  <http://mementoweb.org/ns#> .
   @prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
@@ -341,7 +377,7 @@ $ HTTP/1.1 200 OK
   @prefix prov:  <http://www.w3.org/ns/prov#> .
   @prefix dc:  <http://purl.org/dc/terms/> .
 
-  <http://localhost:8080/stanford/21bd6d6f-0f36-4ac7-8f3e-35bb9a80c7c5>
+  <http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b>
           dc:title  "Sinopia Resource 1" .
 ```
 
@@ -352,12 +388,33 @@ Metadata for a resource to be created within the Stanford group: [`fixtures/reso
 Command to update the Resource with the above data in the Stanford group:
 
 ```
-$ curl -i -X PUT --data-binary @fixtures/resource1-updated.jsonld -H "Content-Type: application/ld+json" http://localhost:8080/stanford/21bd6d6f-0f36-4ac7-8f3e-35bb9a80c7c5 -u 'suntzu:S6ntz6?'
+$ curl -i -X PUT --data-binary @fixtures/resource1-updated.jsonld -H "Content-Type: application/ld+json" http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b -u 'suntzu:S6ntz6?'
 $ HTTP/1.1 204 No Content
   Date: Fri, 02 Nov 2018 22:49:04 GMT
   Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
   Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"
-  Link: <http://localhost:8080/stanford/21bd6d6f-0f36-4ac7-8f3e-35bb9a80c7c5?ext=acl>; rel="acl"
+  Link: <http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b?ext=acl>; rel="acl"
+```
+
+## Delete a Resource
+
+You can also delete a resource. Notes: 1. you will not be able to reuse the provided identifier; 2. if you delete a Group, Trellis does not recurse through the membership to delete that as well.
+
+```
+$ curl -i -X DELETE http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b -u 'suntzu:S6ntz6?'                         0 < 16:09:14
+$ HTTP/1.1 204 No Content
+  Date: Wed, 07 Nov 2018 00:09:14 GMT
+  Link: <http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b?ext=acl>; rel="acl"
+$ curl -i http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b                                                       0 < 16:10:24
+$ HTTP/1.1 410 Gone
+  Date: Wed, 07 Nov 2018 00:10:29 GMT
+  Link: <http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b?ext=timemap>; rel="timemap"; from="Wed, 7 Nov 2018 00:07:01 GMT"; until="Wed, 7 Nov 2018 00:10:29 GMT"; type="application/link-format"
+  Link: <http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b?version=1541549221000>; rel="memento"; datetime="Wed, 7 Nov 2018 00:07:01 GMT"
+  Link: <http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b?version=1541549285000>; rel="memento"; datetime="Wed, 7 Nov 2018 00:08:05 GMT"
+  Content-Type: application/json
+  Content-Length: 38
+
+  {"code":410,"message":"HTTP 410 Gone"}
 ```
 
 ## Create Resource within Group with Provided ID
@@ -366,7 +423,7 @@ Metadata for a resource to be created within the Stanford group: [`fixtures/reso
 Command to create the Resource with the above data in the Stanford group:
 
 ```
-$ curl -i -X POST --data-binary @fixtures/resource1-updated.jsonld -H "Slug: resource1" -H "Link: <http://www.w3.org/ns/ldp#RDFSource>; rel='type'" -H "Content-Type: application/ld+json" http://localhost:8080/stanford -u 'suntzu:S6ntz6?'
+$ curl -i -X POST --data-binary @fixtures/resource1-updated.jsonld -H "Slug: resource1" -H 'Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"' -H "Content-Type: application/ld+json" http://localhost:8080/stanford -u 'suntzu:S6ntz6?'
 $ HTTP/1.1 201 Created
   Date: Fri, 02 Nov 2018 23:22:44 GMT
   Location: http://localhost:8080/stanford/resource1
@@ -383,7 +440,7 @@ Metadata for a new resource to be created within the Stanford group and linked t
 Command to update the Resource with the above data in the Stanford group:
 
 ```
-$ curl -i -X POST --data-binary @fixtures/resource2.jsonld -H "Link: <http://www.w3.org/ns/ldp#RDFSource>; rel='type'" -H "Slug: resource2" -H "Content-Type: application/ld+json" http://localhost:8080/stanford -u 'suntzu:S6ntz6?'
+$ curl -i -X POST --data-binary @fixtures/resource2.jsonld -H 'Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"' -H "Slug: resource2" -H "Content-Type: application/ld+json" http://localhost:8080/stanford -u 'suntzu:S6ntz6?'
 $ HTTP/1.1 201 Created
   Date: Fri, 02 Nov 2018 23:23:00 GMT
   Location: http://localhost:8080/stanford/resource2
@@ -395,30 +452,230 @@ $ HTTP/1.1 201 Created
 
 # Profiles (Non-RDF Sources)
 
-
-
 ## Create Profile within Group
+Sample profile (JSON document) to be created within the Stanford group: [`fixtures/profile1.json`](../blob/master/fixtures/profile1.json)
 
+Command to create the Profile in the Stanford group:
 
-## Update Profile
+```
+$ curl -i -X POST --data-binary @fixtures/profile1.json -H "Slug: profile1" -H 'Link: <http://www.w3.org/ns/ldp#NonRDFSource>; rel="type"' -H "Content-Type: application/json" http://localhost:8080/stanford -u 'suntzu:S6ntz6?'
+$ HTTP/1.1 100 Continue
 
+  HTTP/1.1 201 Created
+  Date: Fri, 02 Nov 2018 23:57:04 GMT
+  Location: http://localhost:8080/stanford/profile1
+  Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
+  Link: <http://www.w3.org/ns/ldp#NonRDFSource>; rel="type"
+  Link: <http://localhost:8080/stanford?ext=acl>; rel="acl"
+  Content-Length: 0
+```
 
-## Delete Profile
+## Get Profile Data
 
+```
+$ curl -i http://localhost:8080/stanford/profile1
+$ HTTP/1.1 200 OK
+  Date: Fri, 02 Nov 2018 23:59:02 GMT
+  Last-Modified: Fri, 02 Nov 2018 23:57:04 GMT
+  Vary: Accept
+  Vary: Accept-Datetime
+  Vary: Range
+  Vary: Want-Digest
+  Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
+  Link: <http://www.w3.org/ns/ldp#NonRDFSource>; rel="type"
+  Link: <http://localhost:8080/stanford/profile1>; rel="canonical"
+  Link: <http://localhost:8080/stanford/profile1?ext=description>; rel="describedby"
+  Link: <http://localhost:8080/stanford/profile1>; rel="self"
+  Link: <http://localhost:8080/stanford/profile1>; rel="original timegate"
+  Link: <http://localhost:8080/stanford/profile1?ext=timemap>; rel="timemap"; from="Fri, 2 Nov 2018 23:57:04 GMT"; until="Fri, 2 Nov 2018 23:59:02 GMT"; type="application/link-format"
+  Link: <http://localhost:8080/stanford/profile1?version=1541203024000>; rel="memento"; datetime="Fri, 2 Nov 2018 23:57:04 GMT"
+  Link: <http://localhost:8080/stanford/profile1?ext=acl>; rel="acl"
+  Content-Type: application/json
+  Link-Template: <http://localhost:8080/stanford/profile1{?version}>; rel="http://mementoweb.org/ns#Memento"
+  Accept-Ranges: bytes
+  ETag: "c664af52281923ff2f196bc1481052e0"
+  Allow: GET,HEAD,OPTIONS,PUT,DELETE
+  Cache-Control: no-transform, must-revalidate, max-age=86400
+  Vary: Accept-Encoding
+  Transfer-Encoding: chunked
 
-## Get Profile
+  {
+    "Profile": {
+      "resourceTemplates": [
+        {
+          "propertyTemplates": [
+  ...
+```
+
+## Update a Profile
+
+Updated Profile: [`fixtures/profile1-updated.jsonld`](../blob/master/fixtures/profile1-updated.jsonld)
+
+Command to update Profile 1 (replace the current with a new copy) in the Stanford group:
+
+```
+$ curl -i -X PUT --data-binary @fixtures/profile1-updated.json -H "Content-Type: application/json" http://localhost:8080/stanford/profile1 -u 'suntzu:S6ntz6?'
+$ HTTP/1.1 100 Continue
+
+  HTTP/1.1 204 No Content
+  Date: Sat, 03 Nov 2018 00:02:50 GMT
+  Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
+  Link: <http://www.w3.org/ns/ldp#NonRDFSource>; rel="type"
+  Link: <http://localhost:8080/stanford/profile1?ext=acl>; rel="acl"
+```
+
+## Create a New Group, Add Two Profiles, and Assign Group-level & Profile-level permissions
+
+These are some commands coupled, in case for Profiles we decide to not use the Groups for permissions, and instead want profile-specific permissions.
+
+_NB: Without specifically adding an ACL document on the Profiles container, it inherits permissions from the Base Container._
+
+```
+$ curl -i -X POST --data-binary @fixtures/profiles.jsonld -H 'Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"' -H "Content-Type:application/ld+json" -H "Slug:profiles" http://localhost:8080/ -u cmharlow:S3cr3t!
+$ HTTP/1.1 201 Created
+  Date: Sat, 03 Nov 2018 00:08:44 GMT
+  Location: http://localhost:8080/profiles
+  Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
+  Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"
+  Link: <http://localhost:8080/?ext=acl>; rel="acl"
+  Content-Length: 0
+$ curl -i -X POST --data-binary @fixtures/profile1.json -H "Slug: Monograph" -H 'Link: <http://www.w3.org/ns/ldp#NonRDFSource>; rel="type"' -H "Content-Type: application/json" http://localhost:8080/profiles -u cmharlow:S3cr3t!
+$ HTTP/1.1 100 Continue
+
+  HTTP/1.1 201 Created
+  Date: Sat, 03 Nov 2018 00:13:41 GMT
+  Location: http://localhost:8080/profiles/Monograph
+  Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
+  Link: <http://www.w3.org/ns/ldp#NonRDFSource>; rel="type"
+  Link: <http://localhost:8080/profiles?ext=acl>; rel="acl"
+  Content-Length: 0
+$ curl -i -X POST --data-binary @fixtures/profile2.json -H "Slug: NotatedMusic" -H 'Link: <http://www.w3.org/ns/ldp#NonRDFSource>; rel="type"' -H "Content-Type: application/json" http://localhost:8080/profiles -u cmharlow:S3cr3t!
+$ HTTP/1.1 100 Continue
+
+  HTTP/1.1 201 Created
+  Date: Sat, 03 Nov 2018 00:16:24 GMT
+  Location: http://localhost:8080/profiles/NotatedMusic
+  Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
+  Link: <http://www.w3.org/ns/ldp#NonRDFSource>; rel="type"
+  Link: <http://localhost:8080/profiles?ext=acl>; rel="acl"
+  Content-Length: 0
+```
+
+You can retrieve these Profiles with a HTTP GET (the payload / body of the response is the JSON profile), and it also has the same Memento versions support and ACL permissions support as with RDF Resources above:
+
+```
+$ curl -i --head http://localhost:8080/profiles/Monograph                                                                           0 < 16:14:42
+$ HTTP/1.1 200 OK
+  Date: Wed, 07 Nov 2018 00:14:50 GMT
+  Last-Modified: Wed, 07 Nov 2018 00:14:10 GMT
+  Vary: Accept
+  Vary: Accept-Datetime
+  Vary: Range
+  Vary: Want-Digest
+  Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
+  Link: <http://www.w3.org/ns/ldp#NonRDFSource>; rel="type"
+  Link: <http://localhost:8080/profiles/Monograph>; rel="canonical"
+  Link: <http://localhost:8080/profiles/Monograph?ext=description>; rel="describedby"
+  Link: <http://localhost:8080/profiles/Monograph>; rel="self"
+  Link: <http://localhost:8080/profiles/Monograph>; rel="original timegate"
+  Link: <http://localhost:8080/profiles/Monograph?ext=timemap>; rel="timemap"; from="Wed, 7 Nov 2018 00:14:10 GMT"; until="Wed, 7 Nov 2018 00:14:50 GMT"; type="application/link-format"
+  Link: <http://localhost:8080/profiles/Monograph?version=1541549650000>; rel="memento"; datetime="Wed, 7 Nov 2018 00:14:10 GMT"
+  Link: <http://localhost:8080/profiles/Monograph?ext=acl>; rel="acl"
+  Content-Type: application/json
+  Link-Template: <http://localhost:8080/profiles/Monograph{?version}>; rel="http://mementoweb.org/ns#Memento"
+  Accept-Ranges: bytes
+  ETag: "1582d8a8dc695a9e275d835689b5930d"
+  Allow: GET,HEAD,OPTIONS,PUT,DELETE
+  Content-Length: 0
+```
+
+Now let's assign two sets of permissions: a default Profiles container permissions that let's 3 users edit profiles within and add profiles to the Profiles container, and another that only lets 1 user edit a specific profile within the Profiles container.
+
+Default Profile Container Permissions Document: [`fixtures/profiles-acl.jsonld`](../blob/master/fixtures/profiles-acl.jsonld)
+
+Command to add a default permissions document on the Profiles container:
+
+```
+$ curl -i -X PUT --data-binary @fixtures/profiles-acl.jsonld -H "Content-Type: application/ld+json" "http://localhost:8080/profiles?ext=acl" -u cmharlow:S3cr3t!
+$ HTTP/1.1 100 Continue
+
+  HTTP/1.1 204 No Content
+  Date: Wed, 07 Nov 2018 00:22:52 GMT
+  Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
+  Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"
+  Link: <http://www.w3.org/ns/ldp#Container>; rel="type"
+  Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"
+```
+
+Specific Profile Permissions Document: [`fixtures/monograph-profile-acl.jsonld`](../blob/master/fixtures/monograph-profile-acl.jsonld)
+
+Command to add a user-specific permissions document on a specific Profile (namely, `profiles:Monograph`):
+
+```
+$ curl -i -X PUT --data-binary @fixtures/monograph-profile-acl.jsonld -H "Content-Type: application/ld+json" "http://localhost:8080/profiles/Monograph?ext=acl" -u cmharlow:S3cr3t!
+$ HTTP/1.1 204 No Content
+  Date: Wed, 07 Nov 2018 00:38:49 GMT
+  Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
+  Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"
+```
+
+Now if someone other than user `suntzu` tries to update the Monograph profile, it will throw an error:
+
+```
+$ curl -i -X PUT --data-binary @fixtures/profile1-updated.json -H "Content-Type: application/json" http://localhost:8080/profiles/Monograph
+$ HTTP/1.1 100 Continue
+
+  HTTP/1.1 401 Unauthorized
+  Date: Wed, 07 Nov 2018 00:53:35 GMT
+  WWW-Authenticate: Basic realm="trellis"
+  Content-Type: application/json
+  Content-Length: 46
+
+  {"code":401,"message":"HTTP 401 Unauthorized"}
+$ curl -i -X PUT --data-binary @fixtures/profile1-updated.json -H "Content-Type: application/json" http://localhost:8080/profiles/Monograph -u cmharlow:S3cr3t!
+$ HTTP/1.1 100 Continue
+
+  HTTP/1.1 403 Forbidden
+  Date: Wed, 07 Nov 2018 00:56:15 GMT
+  Content-Type: application/json
+  Content-Length: 43
+
+  {"code":403,"message":"HTTP 403 Forbidden"}
+$ curl -i -X PUT --data-binary @fixtures/profile1-updated.json -H "Content-Type: application/json" http://localhost:8080/profiles/Monograph -u 'suntzu:S6ntz6?'
+$ HTTP/1.1 100 Continue
+
+  HTTP/1.1 204 No Content
+  Date: Wed, 07 Nov 2018 00:56:51 GMT
+  Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
+  Link: <http://www.w3.org/ns/ldp#NonRDFSource>; rel="type"
+  Link: <http://localhost:8080/profiles/Monograph?ext=acl>; rel="acl"
+```
+
+But both users can edit other profiles in the container that do not have profile-specific permissions:
+
+```
+$ curl -i -X PUT --data-binary @fixtures/profile2-updated.json -H "Content-Type: application/json" http://localhost:8080/profiles/NotatedMusic -u cmharlow:S3cr3t!
+$  HTTP/1.1 100 Continue
+
+  HTTP/1.1 204 No Content
+  Date: Wed, 07 Nov 2018 00:57:26 GMT
+  Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
+  Link: <http://www.w3.org/ns/ldp#NonRDFSource>; rel="type"
+  Link: <http://localhost:8080/profiles/NotatedMusic?ext=acl>; rel="acl"
+$ curl -i -X PUT --data-binary @fixtures/profile2-updated.json -H "Content-Type: application/json" http://localhost:8080/profiles/NotatedMusic -u 'suntzu:S6ntz6?'
+$ HTTP/1.1 100 Continue
+
+  HTTP/1.1 204 No Content
+  Date: Wed, 07 Nov 2018 00:57:36 GMT
+  Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
+  Link: <http://www.w3.org/ns/ldp#NonRDFSource>; rel="type"
+  Link: <http://localhost:8080/profiles/NotatedMusic?ext=acl>; rel="acl"
+```
 
 # Rough Notes on WIP LDP & Overall Server Specifications
 
-#### GET
-* Support HTTP GET method for resources.
-* LDP servers must respond with JSON-LD representation of the requested LDP-RS when the request includes an Accept header specifying application/ld+json or is absent.
-
 #### POST (Create resource in Provided Group URI)
-* Clients can create resources via POST to a group, via PUT, or any other methods allowed for HTTP resources.
-* Clients should create member resources by submitting a representation as the entity body of the HTTP POST to a known group. If the resource was created successfully, LDP servers must respond with status code 201 (Created) and the Location header set to the new resource’s URL. Clients shall not expect any representation in the response entity body on a 201 (Created) response.
-* When a successful HTTP POST request to a LDPC results in the creation of a LDPR, a containment triple must be added to the state of the LDPC whose subject is the LDPC URI, whose predicate is ldp:contains and whose object is the URI for the newly created document (LDPR). Other triples may be added as well. The newly created LDPR appears as a contained resource of the LDPC until the newly created document is deleted or removed by other methods.
-* LDP servers that allow creation of LDP-RSs via POST must allow clients to create new members by enclosing a request entity body with a Content-Type request header whose value is text/turtle [turtle].
+
 * LDP servers should use the Content-Type request header to determine the request representation's format when the request has an entity body.
 * LDP servers creating a LDP-RS via POST must interpret the null relative URI for the subject of triples in the LDP-RS representation in the request entity body as identifying the entity in the request body. Commonly, that entity is the model for the "to be created" LDPR, so triples whose subject is the null relative URI result in triples in the created resource whose subject is the created resource.
 * LDP servers should assign the URI for the resource to be created using server application specific rules in the absence of a client hint.
@@ -440,14 +697,6 @@ $ HTTP/1.1 201 Created
 * LDP servers that allow LDPR creation via PUT should not re-use URIs.
 * When a contained LDPR is deleted, the LDPC server must also remove the corresponding containment triple, which has the effect of removing the deleted LDPR from the containing LDPC.
 * When a contained LDPR is deleted, and the LDPC server created an associated LDP-RS (see the LDPC POST section), the LDPC server must also delete the associated LDP-RS it created.
-
-#### DELETE
-
-* LDP servers remove the resource identified by the Request-URI in response to a successful HTTP DELETE request. After such a request, a subsequent HTTP GET on the same Request-URI usually results in a 404 (Not found) or 410 (Gone) status code, although HTTP allows others.
-
-#### HEAD
-
-* Returns same headers as GET
 
 #### PATCH (partial update)
 
