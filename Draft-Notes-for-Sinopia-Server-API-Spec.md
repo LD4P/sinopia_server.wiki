@@ -674,6 +674,24 @@ $ HTTP/1.1 100 Continue
 
 # Rough Notes on WIP LDP & Overall Server Specifications
 
+**Overall**
+
+* HTTP/1.1 conformant server
+* Manages groups, JSON-LD resources, and administrative metadata
+* Uses entity tags as response ETag header values, for responses that contain resource representations or successful responses to HTTP HEAD requests.
+* Advertise minimal LDP support by a HTTP Link header with a target URI of http://www.w3.org/ns/ldp#Resource, and a link rel="type".
+* Assigns default base-URI for relative-URI resolution to be the HTTP Request-URI when the resource already exists, and to the URI of the created resource when the request results in the creation of a new resource.
+* Publishes constraints on clients’ ability to create or update resources, by adding a Link header with an appropriate context URI, a link relation of http://www.w3.org/ns/ldp#constrainedBy, and a target URI identifying a set of constraints, to all responses to requests that fail due to violation of those constraints.
+
+**Sinopia Server RDF Expectations**
+
+* `sinopia:Entity rdf:type ldp:Resource .` can be inferred by clients.
+* Each Sinopia Entity described in RDF may also have `sinopia:Entity rdf:type ldp:RDFSource .`
+* Each Sinopia RDF Entity should have at least one `rdf:type` set explicitly, and clients must assume that any Sinopia RDF Entity can have multiple `rdf:type` assertions that can change over time.
+* Sinopia administrative metadata (server-generated) should use standard vocabularies like Dublin Core [DC-TERMS], RDF [rdf11-concepts] and RDF Schema [rdf-schema], whenever possible.
+* Sinopia Server must not require clients to implement inferencing in order to recognize the subset of content defined.
+* Clients must preserve all triples retrieved from a Sinopia RDF Entity using `HTTP GET` that it doesn’t change whether it understands the data or not, when its intent is to perform an update using `HTTP PUT`. The use of `HTTP PATCH` can avoid this burden for clients.
+
 #### POST (Create resource in Provided Group URI)
 
 * LDP servers should use the Content-Type request header to determine the request representation's format when the request has an entity body.
