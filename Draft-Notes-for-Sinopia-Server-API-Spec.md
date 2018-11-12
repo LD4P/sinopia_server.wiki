@@ -450,7 +450,7 @@ $ HTTP/1.1 201 Created
   Content-Length: 0
 ```
 
-# Profiles (Non-RDF Sources)
+# Profiles and Resource Templates (Non-RDF Sources)
 
 ## Create Profile within Group
 Sample profile (JSON document) to be created within the Stanford group: [`fixtures/profile1.json`](../blob/master/fixtures/profile1.json)
@@ -507,7 +507,7 @@ $ HTTP/1.1 200 OK
   ...
 ```
 
-## Update a Profile
+## Update a Profile or Resource Template
 
 Updated Profile: [`fixtures/profile1-updated.jsonld`](../blob/master/fixtures/profile1-updated.jsonld)
 
