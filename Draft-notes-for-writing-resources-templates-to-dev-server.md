@@ -52,7 +52,9 @@ Location: http://trellis.development.sinopia.io:8080/sinopia
 
 ### View Group container
 
+```
 curl -H "Accept:application/ld+json" 'http://trellis.development.sinopia.io:8080/sinopia' | jq '.'
+```
 
 returns
 
