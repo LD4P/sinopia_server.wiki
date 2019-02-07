@@ -2,25 +2,25 @@
 
 If you have jq installed, I suggest piping to it (`| jq '.'`) for json formatting.  E.g. 
 
-```
+```bash
 curl -H "Accept:application/ld+json" 'http://trellis.development.sinopia.io:8080' | jq '.'
 ```
 
 vs
 
-```
+```bash
 curl -H "Accept:application/ld+json" 'http://trellis.development.sinopia.io:8080'
 ```
 
 ### Top Level container:
 
-```
+```bash
 curl -H "Accept:application/ld+json" 'http://trellis.development.sinopia.io:8080' | jq '.'
 ```
 
 ### ACL Permissions:
 
-```
+```bash
 curl -H "Accept:application/ld+json" 'http://trellis.development.sinopia.io:8080/?ext=acl' | jq '.'
 ```
 
@@ -31,13 +31,13 @@ curl -H "Accept:application/ld+json" 'http://trellis.development.sinopia.io:8080
 
 Note Slug in Header:  `-H "Slug:sinopia` which creates a nice path
 
-```
+```bash
 curl -i -X POST --data-binary @sinopia_server/dev-fixtures/sinopia-developers-group-container.jsonld -H 'Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"' -H "Content-Type:application/ld+json" -H "Slug:sinopia" http://trellis.development.sinopia.io:8080 -u ndushay:S3cr3t!
 ```
 
 returns
 
-```
+```bash
 HTTP/1.1 201 Created
 Date: Thu, 07 Feb 2019 19:39:09 GMT
 Content-Length: 0
@@ -52,13 +52,13 @@ Location: http://trellis.development.sinopia.io:8080/sinopia
 
 ### View Group container
 
-```
+```bash
 curl -H "Accept:application/ld+json" 'http://trellis.development.sinopia.io:8080/sinopia' | jq '.'
 ```
 
 returns
 
-```json
+```JSONLD
 {
   "@id": "http://trellis.development.sinopia.io:8080/sinopia",
   "rdfs:label": "Sinopia Developers Group",
