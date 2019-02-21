@@ -163,12 +163,12 @@ $ [
 
 ## Create Group Container (always within Base Container)
 
-Metadata to be put on the base container [`fixtures/pcc.jsonld`](../blob/master/fixtures/pcc.jsonld).
+Metadata to be put on the base container [`fixtures/group_defs/pcc.jsonld`](../blob/master/fixtures/group_defs/pcc.jsonld).
 
 Command to create a PCC Group (`ldp:BasicContainer`) with the above data:
 
 ```
-$ curl -i -X POST --data-binary @fixtures/pcc.jsonld -H 'Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"' -H "Content-Type:application/ld+json" -H "Slug:pcc" http://localhost:8080/ -u cmharlow:S3cr3t!
+$ curl -i -X POST --data-binary @fixtures/group_defs/pcc.jsonld -H 'Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"' -H "Content-Type:application/ld+json" -H "Slug:pcc" http://localhost:8080/ -u cmharlow:S3cr3t!
 $ HTTP/1.1 201 Created
   Date: Thu, 01 Nov 2018 19:23:22 GMT
   Location: http://localhost:8080/pcc
@@ -183,7 +183,7 @@ _Note that the Header field for the BasicContainer link needs to be formatted **
 There is also data for creating a Stanford Group, Cornell Group, and Columbia Group:
 
 ```
-$ curl -i -X POST --data-binary @fixtures/cornell.jsonld -H 'Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"' -H "Content-Type:application/ld+json" -H "Slug:cornell" http://localhost:8080/ -u cmharlow:S3cr3t!
+$ curl -i -X POST --data-binary @fixtures/group_defs/cornell.jsonld -H 'Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"' -H "Content-Type:application/ld+json" -H "Slug:cornell" http://localhost:8080/ -u cmharlow:S3cr3t!
 $ HTTP/1.1 201 Created
   Date: Tue, 06 Nov 2018 23:53:39 GMT
   Location: http://localhost:8080/cornell
@@ -191,7 +191,7 @@ $ HTTP/1.1 201 Created
   Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"
   Link: <http://localhost:8080/?ext=acl>; rel="acl"
   Content-Length: 0
-$ curl -i -X POST --data-binary @fixtures/stanford.jsonld -H 'Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"' -H "Content-Type:application/ld+json" -H "Slug:stanford" http://localhost:8080/ -u cmharlow:S3cr3t!
+$ curl -i -X POST --data-binary @fixtures/group_defs/stanford.jsonld -H 'Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"' -H "Content-Type:application/ld+json" -H "Slug:stanford" http://localhost:8080/ -u cmharlow:S3cr3t!
 $ HTTP/1.1 201 Created
   Date: Tue, 06 Nov 2018 23:54:16 GMT
   Location: http://localhost:8080/stanford
@@ -199,7 +199,7 @@ $ HTTP/1.1 201 Created
   Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"
   Link: <http://localhost:8080/?ext=acl>; rel="acl"
   Content-Length: 0
-$ curl -i -X POST --data-binary @fixtures/columbia.jsonld -H 'Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"' -H "Content-Type:application/ld+json" -H "Slug:columbia" http://localhost:8080/ -u cmharlow:S3cr3t!
+$ curl -i -X POST --data-binary @fixtures/group_defs/columbia.jsonld -H 'Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"' -H "Content-Type:application/ld+json" -H "Slug:columbia" http://localhost:8080/ -u cmharlow:S3cr3t!
 $ HTTP/1.1 201 Created
   Date: Tue, 06 Nov 2018 23:54:32 GMT
   Location: http://localhost:8080/columbia
@@ -211,12 +211,12 @@ $ HTTP/1.1 201 Created
 
 ## Update Data on Group Container
 
-Metadata to be updated on the base container [`fixtures/pcc-updated.jsonld`](../blob/master/fixtures/pcc-updated.jsonld).
+Metadata to be updated on the base container [`fixtures/group_defs/pcc-updated.jsonld`](../blob/master/fixtures/group_defs/pcc-updated.jsonld).
 
 Command to update data on the Group with the above data:
 
 ```
-$ curl -i -X PUT --data-binary @fixtures/pcc-updated.jsonld -H "Content-Type:application/ld+json" http://localhost:8080/pcc -u cmharlow:S3cr3t!
+$ curl -i -X PUT --data-binary @fixtures/group_defs/pcc-updated.jsonld -H "Content-Type:application/ld+json" http://localhost:8080/pcc -u cmharlow:S3cr3t!
 $ HTTP/1.1 204 No Content
   Date: Wed, 07 Nov 2018 00:05:31 GMT
   Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
@@ -298,12 +298,12 @@ $ {
 
 ## Add WebACL Permissions to Groups
 
-Without this, these groups will default to the ACL Permissions applied to the base container (see above). We want to create and apply Group-specific permissions. ACL data to be added on the Stanford Group container: [`fixtures/stanford-acl.jsonld`](../blob/master/fixtures/stanford-acl.jsonld). This will let a new user, `suntzu`, edit resources within Stanford (but not edit any other resources in other groups).
+Without this, these groups will default to the ACL Permissions applied to the base container (see above). We want to create and apply Group-specific permissions. ACL data to be added on the Stanford Group container: [`fixtures/group_acl_defs/stanford-acl.jsonld`](../blob/master/fixtures/group_acl_defs/stanford-acl.jsonld). This will let a new user, `suntzu`, edit resources within Stanford (but not edit any other resources in other groups).
 
 Command to add ACL permissions (above) on the Stanford Group:
 
 ```
-$ curl -i -X PUT --data-binary @fixtures/stanford-acl.jsonld -H "Content-Type: application/ld+json" "http://localhost:8080/stanford?ext=acl" -u cmharlow:S3cr3t!
+$ curl -i -X PUT --data-binary @fixtures/group_acl_defs/stanford-acl.jsonld -H "Content-Type: application/ld+json" "http://localhost:8080/stanford?ext=acl" -u cmharlow:S3cr3t!
 $ HTTP/1.1 100 Continue
 
   HTTP/1.1 204 No Content
@@ -315,12 +315,12 @@ $ HTTP/1.1 100 Continue
 # Resources (RDF Sources)
 
 ## Create Resource within Group
-Metadata for a resource to be created within the Stanford group: [`fixtures/resource1.jsonld`](../blob/master/fixtures/resource1.jsonld)
+Metadata for a resource to be created within the Stanford group: [`fixtures/resource_defs/resource1.jsonld`](../blob/master/fixtures/resource_defs/resource1.jsonld)
 
 Command to create the Resource with the above data in the Stanford group:
 
 ```
-$ curl -i -X POST --data-binary @fixtures/resource1.jsonld -H 'Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"' -H "Content-Type: application/ld+json" http://localhost:8080/stanford -u 'suntzu:S6ntz6?'
+$ curl -i -X POST --data-binary @fixtures/resource_defs/resource1.jsonld -H 'Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"' -H "Content-Type: application/ld+json" http://localhost:8080/stanford -u 'suntzu:S6ntz6?'
 $ HTTP/1.1 201 Created
   Date: Wed, 07 Nov 2018 00:07:01 GMT
   Location: http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b
@@ -383,12 +383,12 @@ $ HTTP/1.1 200 OK
 
 ## Update Resource Data
 
-Metadata for a resource to be created within the Stanford group: [`fixtures/resource1-updated.jsonld`](../blob/master/fixtures/resource1-updated.jsonld)
+Metadata for a resource to be created within the Stanford group: [`fixtures/resource_defs/resource1-updated.jsonld`](../blob/master/fixtures/resource_defs/resource1-updated.jsonld)
 
 Command to update the Resource with the above data in the Stanford group:
 
 ```
-$ curl -i -X PUT --data-binary @fixtures/resource1-updated.jsonld -H "Content-Type: application/ld+json" http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b -u 'suntzu:S6ntz6?'
+$ curl -i -X PUT --data-binary @fixtures/resource_defs/resource1-updated.jsonld -H "Content-Type: application/ld+json" http://localhost:8080/stanford/6f9d9dd9-d802-4a41-b955-d8f96c6f7b6b -u 'suntzu:S6ntz6?'
 $ HTTP/1.1 204 No Content
   Date: Fri, 02 Nov 2018 22:49:04 GMT
   Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
@@ -418,12 +418,12 @@ $ HTTP/1.1 410 Gone
 ```
 
 ## Create Resource within Group with Provided ID
-Metadata for a resource to be created within the Stanford group: [`fixtures/resource1.jsonld`](../blob/master/fixtures/resource1.jsonld)
+Metadata for a resource to be created within the Stanford group: [`fixtures/resource_defs/resource1.jsonld`](../blob/master/fixtures/resource_defs/resource1.jsonld)
 
 Command to create the Resource with the above data in the Stanford group:
 
 ```
-$ curl -i -X POST --data-binary @fixtures/resource1-updated.jsonld -H "Slug: resource1" -H 'Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"' -H "Content-Type: application/ld+json" http://localhost:8080/stanford -u 'suntzu:S6ntz6?'
+$ curl -i -X POST --data-binary @fixtures/resource_defs/resource1-updated.jsonld -H "Slug: resource1" -H 'Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"' -H "Content-Type: application/ld+json" http://localhost:8080/stanford -u 'suntzu:S6ntz6?'
 $ HTTP/1.1 201 Created
   Date: Fri, 02 Nov 2018 23:22:44 GMT
   Location: http://localhost:8080/stanford/resource1
@@ -435,12 +435,12 @@ $ HTTP/1.1 201 Created
 
 ## Create a New Resource & Link to an Existing Resource
 
-Metadata for a new resource to be created within the Stanford group and linked to the existing resource: [`fixtures/resource2.jsonld`](../blob/master/fixtures/resource2.jsonld)
+Metadata for a new resource to be created within the Stanford group and linked to the existing resource: [`fixtures/resource_defs/resource2.jsonld`](../blob/master/fixtures/resource_defs/resource2.jsonld)
 
 Command to update the Resource with the above data in the Stanford group:
 
 ```
-$ curl -i -X POST --data-binary @fixtures/resource2.jsonld -H 'Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"' -H "Slug: resource2" -H "Content-Type: application/ld+json" http://localhost:8080/stanford -u 'suntzu:S6ntz6?'
+$ curl -i -X POST --data-binary @fixtures/resource_defs/resource2.jsonld -H 'Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"' -H "Slug: resource2" -H "Content-Type: application/ld+json" http://localhost:8080/stanford -u 'suntzu:S6ntz6?'
 $ HTTP/1.1 201 Created
   Date: Fri, 02 Nov 2018 23:23:00 GMT
   Location: http://localhost:8080/stanford/resource2
@@ -453,12 +453,12 @@ $ HTTP/1.1 201 Created
 # Profiles and Resource Templates (Non-RDF Sources)
 
 ## Create Profile within Group
-Sample profile (JSON document) to be created within the Stanford group: [`fixtures/profile1.json`](../blob/master/fixtures/profile1.json)
+Sample profile (JSON document) to be created within the Stanford group: [`fixtures/profile_defs/profile1.json`](../blob/master/fixtures/profile_defs/profile1.json)
 
 Command to create the Profile in the Stanford group:
 
 ```
-$ curl -i -X POST --data-binary @fixtures/profile1.json -H "Slug: profile1" -H 'Link: <http://www.w3.org/ns/ldp#NonRDFSource>; rel="type"' -H "Content-Type: application/json" http://localhost:8080/stanford -u 'suntzu:S6ntz6?'
+$ curl -i -X POST --data-binary @fixtures/profile_defs/profile1.json -H "Slug: profile1" -H 'Link: <http://www.w3.org/ns/ldp#NonRDFSource>; rel="type"' -H "Content-Type: application/json" http://localhost:8080/stanford -u 'suntzu:S6ntz6?'
 $ HTTP/1.1 100 Continue
 
   HTTP/1.1 201 Created
@@ -509,12 +509,12 @@ $ HTTP/1.1 200 OK
 
 ## Update a Profile or Resource Template
 
-Updated Profile: [`fixtures/profile1-updated.jsonld`](../blob/master/fixtures/profile1-updated.jsonld)
+Updated Profile: [`fixtures/profile_defs/profile1-updated.jsonld`](../blob/master/fixtures/profile_defs/profile1-updated.jsonld)
 
 Command to update Profile 1 (replace the current with a new copy) in the Stanford group:
 
 ```
-$ curl -i -X PUT --data-binary @fixtures/profile1-updated.json -H "Content-Type: application/json" http://localhost:8080/stanford/profile1 -u 'suntzu:S6ntz6?'
+$ curl -i -X PUT --data-binary @fixtures/profile_defs/profile1-updated.json -H "Content-Type: application/json" http://localhost:8080/stanford/profile1 -u 'suntzu:S6ntz6?'
 $ HTTP/1.1 100 Continue
 
   HTTP/1.1 204 No Content
@@ -531,7 +531,7 @@ These are some commands coupled, in case for Profiles we decide to not use the G
 _NB: Without specifically adding an ACL document on the Profiles container, it inherits permissions from the Base Container._
 
 ```
-$ curl -i -X POST --data-binary @fixtures/profiles.jsonld -H 'Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"' -H "Content-Type:application/ld+json" -H "Slug:profiles" http://localhost:8080/ -u cmharlow:S3cr3t!
+$ curl -i -X POST --data-binary @fixtures/group_defs/profiles.jsonld -H 'Link: <http://www.w3.org/ns/ldp#BasicContainer>; rel="type"' -H "Content-Type:application/ld+json" -H "Slug:profiles" http://localhost:8080/ -u cmharlow:S3cr3t!
 $ HTTP/1.1 201 Created
   Date: Sat, 03 Nov 2018 00:08:44 GMT
   Location: http://localhost:8080/profiles
@@ -539,7 +539,7 @@ $ HTTP/1.1 201 Created
   Link: <http://www.w3.org/ns/ldp#RDFSource>; rel="type"
   Link: <http://localhost:8080/?ext=acl>; rel="acl"
   Content-Length: 0
-$ curl -i -X POST --data-binary @fixtures/profile1.json -H "Slug: Monograph" -H 'Link: <http://www.w3.org/ns/ldp#NonRDFSource>; rel="type"' -H "Content-Type: application/json" http://localhost:8080/profiles -u cmharlow:S3cr3t!
+$ curl -i -X POST --data-binary @fixtures/profile_defs/profile1.json -H "Slug: Monograph" -H 'Link: <http://www.w3.org/ns/ldp#NonRDFSource>; rel="type"' -H "Content-Type: application/json" http://localhost:8080/profiles -u cmharlow:S3cr3t!
 $ HTTP/1.1 100 Continue
 
   HTTP/1.1 201 Created
@@ -549,7 +549,7 @@ $ HTTP/1.1 100 Continue
   Link: <http://www.w3.org/ns/ldp#NonRDFSource>; rel="type"
   Link: <http://localhost:8080/profiles?ext=acl>; rel="acl"
   Content-Length: 0
-$ curl -i -X POST --data-binary @fixtures/profile2.json -H "Slug: NotatedMusic" -H 'Link: <http://www.w3.org/ns/ldp#NonRDFSource>; rel="type"' -H "Content-Type: application/json" http://localhost:8080/profiles -u cmharlow:S3cr3t!
+$ curl -i -X POST --data-binary @fixtures/profile_defs/profile2.json -H "Slug: NotatedMusic" -H 'Link: <http://www.w3.org/ns/ldp#NonRDFSource>; rel="type"' -H "Content-Type: application/json" http://localhost:8080/profiles -u cmharlow:S3cr3t!
 $ HTTP/1.1 100 Continue
 
   HTTP/1.1 201 Created
@@ -589,14 +589,14 @@ $ HTTP/1.1 200 OK
   Content-Length: 0
 ```
 
-Now let's assign two sets of permissions: a default Profiles container permissions that let's 3 users edit profiles within and add profiles to the Profiles container, and another that only lets 1 user edit a specific profile within the Profiles container.
+Now let's assign two sets of permissions: a default Profiles container permissions that lets 3 users edit profiles within and add profiles to the Profiles container, and another that only lets 1 user edit a specific profile within the Profiles container.
 
-Default Profile Container Permissions Document: [`fixtures/profiles-acl.jsonld`](../blob/master/fixtures/profiles-acl.jsonld)
+Default Profile Container Permissions Document: [`fixtures/group_acl_defs/profiles-acl.jsonld`](../blob/master/fixtures/group_acl_defs/profiles-acl.jsonld)
 
 Command to add a default permissions document on the Profiles container:
 
 ```
-$ curl -i -X PUT --data-binary @fixtures/profiles-acl.jsonld -H "Content-Type: application/ld+json" "http://localhost:8080/profiles?ext=acl" -u cmharlow:S3cr3t!
+$ curl -i -X PUT --data-binary @fixtures/group_acl_defs/profiles-acl.jsonld -H "Content-Type: application/ld+json" "http://localhost:8080/profiles?ext=acl" -u cmharlow:S3cr3t!
 $ HTTP/1.1 100 Continue
 
   HTTP/1.1 204 No Content
@@ -622,7 +622,7 @@ $ HTTP/1.1 204 No Content
 Now if someone other than user `suntzu` tries to update the Monograph profile, it will throw an error:
 
 ```
-$ curl -i -X PUT --data-binary @fixtures/profile1-updated.json -H "Content-Type: application/json" http://localhost:8080/profiles/Monograph
+$ curl -i -X PUT --data-binary @fixtures/profile_defs/profile1-updated.json -H "Content-Type: application/json" http://localhost:8080/profiles/Monograph
 $ HTTP/1.1 100 Continue
 
   HTTP/1.1 401 Unauthorized
@@ -632,7 +632,7 @@ $ HTTP/1.1 100 Continue
   Content-Length: 46
 
   {"code":401,"message":"HTTP 401 Unauthorized"}
-$ curl -i -X PUT --data-binary @fixtures/profile1-updated.json -H "Content-Type: application/json" http://localhost:8080/profiles/Monograph -u cmharlow:S3cr3t!
+$ curl -i -X PUT --data-binary @fixtures/profile_defs/profile1-updated.json -H "Content-Type: application/json" http://localhost:8080/profiles/Monograph -u cmharlow:S3cr3t!
 $ HTTP/1.1 100 Continue
 
   HTTP/1.1 403 Forbidden
@@ -641,7 +641,7 @@ $ HTTP/1.1 100 Continue
   Content-Length: 43
 
   {"code":403,"message":"HTTP 403 Forbidden"}
-$ curl -i -X PUT --data-binary @fixtures/profile1-updated.json -H "Content-Type: application/json" http://localhost:8080/profiles/Monograph -u 'suntzu:S6ntz6?'
+$ curl -i -X PUT --data-binary @fixtures/profile_defs/profile1-updated.json -H "Content-Type: application/json" http://localhost:8080/profiles/Monograph -u 'suntzu:S6ntz6?'
 $ HTTP/1.1 100 Continue
 
   HTTP/1.1 204 No Content
@@ -654,7 +654,7 @@ $ HTTP/1.1 100 Continue
 But both users can edit other profiles in the container that do not have profile-specific permissions:
 
 ```
-$ curl -i -X PUT --data-binary @fixtures/profile2-updated.json -H "Content-Type: application/json" http://localhost:8080/profiles/NotatedMusic -u cmharlow:S3cr3t!
+$ curl -i -X PUT --data-binary @fixtures/profile_defs/profile2-updated.json -H "Content-Type: application/json" http://localhost:8080/profiles/NotatedMusic -u cmharlow:S3cr3t!
 $  HTTP/1.1 100 Continue
 
   HTTP/1.1 204 No Content
@@ -662,7 +662,7 @@ $  HTTP/1.1 100 Continue
   Link: <http://www.w3.org/ns/ldp#Resource>; rel="type"
   Link: <http://www.w3.org/ns/ldp#NonRDFSource>; rel="type"
   Link: <http://localhost:8080/profiles/NotatedMusic?ext=acl>; rel="acl"
-$ curl -i -X PUT --data-binary @fixtures/profile2-updated.json -H "Content-Type: application/json" http://localhost:8080/profiles/NotatedMusic -u 'suntzu:S6ntz6?'
+$ curl -i -X PUT --data-binary @fixtures/profile_defs/profile2-updated.json -H "Content-Type: application/json" http://localhost:8080/profiles/NotatedMusic -u 'suntzu:S6ntz6?'
 $ HTTP/1.1 100 Continue
 
   HTTP/1.1 204 No Content
