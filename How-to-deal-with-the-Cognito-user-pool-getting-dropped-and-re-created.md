@@ -13,11 +13,9 @@ If the user pool definition changes substantially enough, Terraform will be unab
     * We're not allowed to set the `sub` attribute for the user, which is half of what determines the user's WebID (which is how the user is identified internally by Trellis).
       * Related: since the pool ID is part of the `iss` string (the other value which is concatenated with `sub` value to get the WebID), the user's WebID would change even if we could specify a value for `sub` (see point 1 in this section).
       * See sinopia_server wiki for more detail on how our Cognito JWT interactions work.
-    * Therefore...
-      * Given that the values by which the Trellis ACLs identify users will all change, we'll need to rebuild the ACLs and adjust our understanding of Trellis' provenance data.
-        * In particular old provenance data will indicate modifications made by users that Trellis no longer knows about (users which also no longer exist in Cognito under that historical WebID).  Therefore, old WebID values will have to be matched to users by e.g. searching the user list backups.
-      * Given that we haven't written the code to automatically re-create the Cognito user list, such code will have to be written, or users will have to be asked to recreate their own accounts manually (in addition to having to re-set their passwords regardless of how their accounts are re-created).
-      * Procedure for rebuilding the Trellis ACLs and discussion of options for user list recreation are discussed in more detail below.
+    * Given that the values by which the Trellis ACLs identify users will all change, we'll need to rebuild the ACLs and adjust our understanding of Trellis' provenance data.
+      * In particular old provenance data will indicate modifications made by users that Trellis no longer knows about (users which also no longer exist in Cognito under that historical WebID).  Therefore, old WebID values will have to be matched to users by e.g. searching the user list backups.
+    * Procedure for rebuilding the Trellis ACLs and discussion of options for user list recreation are discussed in more detail below.
 
 
 
