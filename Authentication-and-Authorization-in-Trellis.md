@@ -1,5 +1,3 @@
-# Authentication and Authorization in Trellis
-
 ## Authentication
 
 Sinopia uses Trellis as its backend, and Trellis recommends handling authentication using JWTs (the other option would be basic authentication based on [a static user list in a text file](https://github.com/LD4P/sinopia_server/blob/master/trellis/etc/users.auth) that stores passwords in plaintext, which is of course recommended against for regular production use).  At present, Sinopia outsources user account management to the [AWS Cognito service](https://aws.amazon.com/cognito/).  Users authenticate to Sinopia's Trellis backend by logging into Cognito successfully, obtaining a JWT, and passing that JWT along to Trellis (in the editor, this is handled by React and Redux code that uses the [amazon-cognito-identity-js package](https://github.com/aws-amplify/amplify-js/tree/master/packages/amazon-cognito-identity-js) to communicate with Cognito servers and manage tokens in local storage, and [`sinopia_server`](https://github.com/LD4P/sinopia_server/blob/eec895bd0fa99385105f3ef8aef7858acd1a1732/sinopia_client/test/api/LDPApi.spec.js#L463-L537) SDK code to pass the token along to Trellis).
