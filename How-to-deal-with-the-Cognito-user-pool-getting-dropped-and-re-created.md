@@ -5,7 +5,7 @@
 
 If the user pool definition changes substantially enough, Terraform will be unable to modify it, and will tear down the existing pool and rebuild a fresh one.  This causes a few problems, but is an outage you can plan for:  Ops will know this is coming based on the output of `terraform plan` when they go to deploy changes, and they will coordinate with us before pulling the trigger on such changes (esp on prod).
 
-## Overview of Consequences/Remediation
+## Overview of consequences and remediation
 
 * The pool will start with a fresh (empty) user list.  This is problematic because:
   * It's now necessary to re-create all user accounts, either by automated or manual means.
