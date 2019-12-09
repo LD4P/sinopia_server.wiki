@@ -114,7 +114,6 @@ The high level steps required would be:
   * https://github.com/LD4P/sinopia_user_backup/blob/master/src/ExportUsers.js
 * https://github.com/LD4P/sinopia_user_backup/issues/1
 * https://docs.aws.amazon.com/cli/latest/reference/cognito-idp/admin-create-user.html
-* https://github.com/sul-dlss/terraform-aws/blob/master/organizations/development/sinopia/container_definitions/sinopia_cognito_backup.json
 * https://github.com/LD4P/sinopia_server/wiki/Draft-Notes-for-Sinopia-Server-API-Spec
 * https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/CognitoIdentityServiceProvider.html#listUsers-property
 * https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-creating-import-job.html
