@@ -19,8 +19,8 @@ If the user pool definition changes substantially enough, Terraform will be unab
     - [ ] https://github.com/LD4P/sinopia_editor/
     * Deployed containers for these projects get the values for pool ID and client from the container's environment variables, because that's how those containers are defined in Terraform (env var values are passed along automagically from AWS infrastructure and set in the container that gets spun up).
     * Eventually, the [sinopia_exporter](https://github.com/LD4P/sinopia_exporter) will need to log into Trellis as an admin user, since control privileges will be required for exporting provenance metadata (see https://github.com/LD4P/sinopia_exporter/issues/66).  The exporter will then get its values for user pool ID, client ID, and admin login credentials from the environment (due to Terraform definition of container), as is done with the non-editor projects.
-2. The pool will start with a fresh (empty) user list.  This has a few sub-problems:
-  1. It's now necessary to re-create all user accounts, either by automated or manual means.
+1. The pool will start with a fresh (empty) user list.  This is problematic because:
+  * It's now necessary to re-create all user accounts, either by automated or manual means.
     * Even if the accounts are recreated by us in an automated fashion from the user list backups, the users will have to reset their passwords (because, correctly, we're not allowed to get or set Cognito password verfication data, other than being able to issue a temporary password that the user will be forced to change).
     * We're not allowed to set the `sub` attribute for the user, which is half of what determines the user's WebID (which is how the user is identified internally by Trellis).
       * Related: since the pool ID is part of the `iss` string (the other value which is concatenated with `sub` value to get the WebID), the user's WebID would change even if we could specify a value for `sub` (see point 1 in this section).
