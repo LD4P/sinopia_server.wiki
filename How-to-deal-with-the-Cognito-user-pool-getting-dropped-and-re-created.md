@@ -41,26 +41,23 @@ Since admin access to Trellis is controlled by Cognito issued JWT, just like reg
 
 1. Re-create (in Cognito) the `COGNITO_ADMIN_USER` specified in https://github.com/LD4P/sinopia_acl/blob/master/config/default.js
 2. `ssh` into the running Trellis container
-  1. `ssh` into the bastion host for the environment
-  2. `ssh` into the trellis container
-  3. Edit the [`auth` section of the `/opt/trellis/etc/config.yml`](https://github.com/LD4P/sinopia_server/blob/master/trellis/etc/config.yml) file on the deployed container by setting `auth` -> `basic` -> `enabled` to `true`.
+  a. `ssh` into the bastion host for the environment
+  b. `ssh` into the trellis container
+  c. Edit the [`auth` section of the `/opt/trellis/etc/config.yml`](https://github.com/LD4P/sinopia_server/blob/master/trellis/etc/config.yml) file on the deployed container by setting `auth` -> `basic` -> `enabled` to `true`.
     * _QUESTION_:  does this require a restart of the container to get picked up?  If so, maybe better to edit the corresponding environment variable (via shortlived terraform change? AWS console?) that the config file pays attention to (`TRELLIS_AUTH_BASIC_ENABLED`), and then restart?
   4. Update `/opt/trellis/etc/users.auth` to include a new admin user (don't enable the commented out users!).  The username can be whatever you'd like.  The password should be something secure (e.g. a 20 character random string).  Finally, the WebID should the _old_ WebID that corresponded to the `COGNITO_ADMIN_USER` username before the pool was re-built (see user backup lists, more on those below).  The old WebID is used because that is what the ACL we're about to re-write still contains.  E.g.: `tempAdmin : 20randomcharacterzzz : https://cognito-idp.us-west-2.amazonaws.com/us-west-2_abc1de234/abcd1234-e56f-78ab-cd90-123456efabcd`
     * Per communication with @acoburn during past WebAC troubleshooting:  "If you make changes to that file, you don't need to restart Trellis."
 3. `PATCH` the root trellis ACL by `curl`ing against `TRELLISHOST/?ext=acl` (where `TRELLISHOST` is an actual reachable hostname or IP address), specifying
-  1. The user name and password for the temp admin user you just created under the old WebID.
-  2. The sparql seen [here](https://github.com/LD4P/sinopia_acl/blob/master/fixtureWAC/rootWAC.sparql.mustache), except replace the `{{{adminAgents}}}` placeholder with `</#control> acl:agent <NEW_WEB_ID_FOR_THE_COGNITO_ADMIN_USER>` (where `NEW_WEB_ID_FOR_THE_COGNITO_ADMIN_USER` is the actual WebID URL for the user you created in step 1 of this "Restoring admin access" section).
-    * Note that your new temp admin user will lose control access because the first thing in that sparql is `DELETE WHERE { ?s ?p ?o };` -- you can omit this if you're worried about locking that user out.
-  * reference links
-    * https://github.com/LD4P/sinopia_server/wiki/Draft-Notes-for-Sinopia-Server-API-Spec#update-acl-permissions-on-base-container
-    * https://github.com/LD4P/sinopia_acl/blob/master/fixtureWAC/rootWAC.sparql.mustache (normally called by https://github.com/LD4P/sinopia_acl/blob/master/src/populateEmptyTrellis.js)
+  a. The user name and password for the temp admin user you just created under the old WebID.
+  b. The sparql seen [here](https://github.com/LD4P/sinopia_acl/blob/master/fixtureWAC/rootWAC.sparql.mustache), except replace the `{{{adminAgents}}}` placeholder with `</#control> acl:agent <NEW_WEB_ID_FOR_THE_COGNITO_ADMIN_USER>` (where `NEW_WEB_ID_FOR_THE_COGNITO_ADMIN_USER` is the actual WebID URL for the user you created in step 1 of this "Restoring admin access" section).  _Note_: your new temp admin user will lose control access because the first thing in that sparql is `DELETE WHERE { ?s ?p ?o };` -- you can omit this if you're worried about locking that user out.  See also https://github.com/LD4P/sinopia_server/wiki/Draft-Notes-for-Sinopia-Server-API-Spec#update-acl-permissions-on-base-container and https://github.com/LD4P/sinopia_acl/blob/master/fixtureWAC/rootWAC.sparql.mustache (normally called by https://github.com/LD4P/sinopia_acl/blob/master/src/populateEmptyTrellis.js)
 4. Run the `sinopia_acl` container so that the permissions for the root ACL can be re-created fully in Trellis.  This should now be possible because the Cognito user running the `sinopia_acl` script's updates should have been re-created in step 1, and should have been given control access on the root container's ACL in step 3 (bootstrapped via the user that was added in step 2).  Note that the other admin users' Cognito accounts will still need to be re-created (list [here](https://github.com/LD4P/sinopia_acl/blob/master/config/default.js#L7-L19), see also "Rebuilding the user list" section below).
-  * Known issue -- may be surmountable by running `sinopia_acl` locally and tweaking invocation as needed, instead of running container in AWS infrastructure.  Or, we could finish addressing that issue.  May depend on how much warning we have that this is coming.
-    * not successfully updating admin user list:  https://github.com/LD4P/sinopia_acl/issues/83
-      * for which we could use better alerts:  https://github.com/LD4P/sinopia_acl/issues/84
 5. `ssh` into the running Trellis container again, and back out of the changes in step 2
-  1. Edit the [`auth` section of the `/opt/trellis/etc/config.yml`](https://github.com/LD4P/sinopia_server/blob/master/trellis/etc/config.yml) file on the deployed container by setting `auth` -> `basic` -> `enabled` to `false` (or re-disable using the container env var that the configs look for, if that's how you enabled).
-  2. Remove the entry you added to `/opt/trellis/etc/users.auth` (which should once again have no active entries).
+  a. Edit the [`auth` section of the `/opt/trellis/etc/config.yml`](https://github.com/LD4P/sinopia_server/blob/master/trellis/etc/config.yml) file on the deployed container by setting `auth` -> `basic` -> `enabled` to `false` (or re-disable using the container env var that the configs look for, if that's how you enabled).
+  b. Remove the entry you added to `/opt/trellis/etc/users.auth` (which should once again have no active entries).
+
+Known issue -- may be surmountable by running `sinopia_acl` locally and tweaking invocation as needed, instead of running container in AWS infrastructure.  Or, we could finish addressing that issue.  May depend on how much warning we have that this is coming and whether we have time to fix the below issue first.
+* not successfully updating admin user list:  https://github.com/LD4P/sinopia_acl/issues/83
+  * for which we could use better alerts:  https://github.com/LD4P/sinopia_acl/issues/84
 
 At a high level, you're re-allowing Trellis authentication for an account which already has control authorization, but which can no longer get a JWT for its old WebID (because the JWT issuer, AWS Cognito, no longer has a user pool corresponding to the `iss` for the WebID or a user corresponding to the `sub`).  You're briefly re-enabling that access for that old WebID using basic auth, a mechanism we should generally not use for granting access (but which we temporarily must use here till we straighten out the WebIDs in the ACLs to match the JWTs that AWS Cognito will issue going forward).
 
