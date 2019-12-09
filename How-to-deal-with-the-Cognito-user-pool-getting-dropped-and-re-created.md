@@ -3,23 +3,11 @@
 #### NOTE: This is a first draft of this document!  It's based on AWS documentation, and what we remember from the time the user pool got dropped in dev during the first work cycle.  *Please fix/update these instructions as needed!*
 
 
-
-## Overview of the consequences
-
 If the user pool definition changes substantially enough, Terraform will be unable to modify it, and will tear down the existing pool and rebuild a fresh one.  This causes a few problems, but is an outage you can plan for:  Ops will know this is coming based on the output of `terraform plan` when they go to deploy changes, and they will coordinate with us before pulling the trigger on such changes (esp on prod).
 
-1. The user pool ID and the client ID will likely both change.  You'll want to update these values in the following places:
-  - [ ] For deployment purposes, CircleCI's env vars for the editor (note that there are relevant env vars for each deployed environment): https://circleci.com/gh/LD4P/sinopia_editor/edit#env-vars
-    - [ ] _NOTE_: this means you need to trigger a build and push an updated Docker image for the editor.  These values are built into the Docker image so that the compiled client JS code has access to them (since said code will be compiled statically into the image before the container spins up).
-  - [ ] For CI purposes,  CircleCI's env vars for the server https://circleci.com/gh/LD4P/sinopia_server/edit#env-vars
-  - [ ] If the user pool for development is rebuilt, consider changing the dev configuration defaults (in the codebase) for the following projects.  
-    - [ ] https://github.com/LD4P/sinopia_acl/
-    - [ ] https://github.com/LD4P/sinopia_server/
-    - [ ] https://github.com/LD4P/sinopia_user_backup/
-    - [ ] https://github.com/LD4P/sinopia_editor/
-    * Deployed containers for these projects get the values for pool ID and client from the container's environment variables, because that's how those containers are defined in Terraform (env var values are passed along automagically from AWS infrastructure and set in the container that gets spun up).
-    * Eventually, the [sinopia_exporter](https://github.com/LD4P/sinopia_exporter) will need to log into Trellis as an admin user, since control privileges will be required for exporting provenance metadata (see https://github.com/LD4P/sinopia_exporter/issues/66).  The exporter will then get its values for user pool ID, client ID, and admin login credentials from the environment (due to Terraform definition of container), as is done with the non-editor projects.
-1. The pool will start with a fresh (empty) user list.  This is problematic because:
+## Overview of Consequences/Remediation
+
+* The pool will start with a fresh (empty) user list.  This is problematic because:
   * It's now necessary to re-create all user accounts, either by automated or manual means.
     * Even if the accounts are recreated by us in an automated fashion from the user list backups, the users will have to reset their passwords (because, correctly, we're not allowed to get or set Cognito password verfication data, other than being able to issue a temporary password that the user will be forced to change).
     * We're not allowed to set the `sub` attribute for the user, which is half of what determines the user's WebID (which is how the user is identified internally by Trellis).
@@ -35,25 +23,40 @@ If the user pool definition changes substantially enough, Terraform will be unab
 
 ## What will need to happen to get things working again
 
+### Fixing the builds
+
+
+* The user pool ID and the client ID will likely both change.  You'll want to update these values in the following places:
+  - [ ] For deployment purposes, CircleCI's env vars for the editor (note that there are relevant env vars for each deployed environment): https://circleci.com/gh/LD4P/sinopia_editor/edit#env-vars
+    - [ ] _NOTE_: this means you need to trigger a build and push an updated Docker image for the editor.  These values are built into the Docker image so that the compiled client JS code has access to them (since said code will be compiled statically into the image before the container spins up).
+  - [ ] For CI purposes,  CircleCI's env vars for the server https://circleci.com/gh/LD4P/sinopia_server/edit#env-vars
+  - [ ] If the user pool for development is rebuilt, consider changing the dev configuration defaults (in the codebase) for the following projects.  
+    - [ ] https://github.com/LD4P/sinopia_acl/
+    - [ ] https://github.com/LD4P/sinopia_server/
+    - [ ] https://github.com/LD4P/sinopia_user_backup/
+    - [ ] https://github.com/LD4P/sinopia_editor/
+    * Deployed containers for these projects get the values for pool ID and client from the container's environment variables, because that's how those containers are defined in Terraform (env var values are passed along automagically from AWS infrastructure and set in the container that gets spun up).
+    * Eventually, the [sinopia_exporter](https://github.com/LD4P/sinopia_exporter) will need to log into Trellis as an admin user, since control privileges will be required for exporting provenance metadata (see https://github.com/LD4P/sinopia_exporter/issues/66).  The exporter will then get its values for user pool ID, client ID, and admin login credentials from the environment (due to Terraform definition of container), as is done with the non-editor projects.
+
 ### Restoring admin (`http://www.w3.org/ns/auth/acl#Control`) access
 
 Since admin access to Trellis is controlled by Cognito issued JWT, just like regular user access, a user pool rebuild will mean that the ACL entries for admin access will no longer correspond to real users in the pool, essentially locking us out of our data store.  Here's how to remedy this:
 
 1. Re-create (in Cognito) the `COGNITO_ADMIN_USER` specified in https://github.com/LD4P/sinopia_acl/blob/master/config/default.js
-2. `ssh` into the running Trellis container
-  a. `ssh` into the bastion host for the environment
-  b. `ssh` into the trellis container
-  c. Edit the [`auth` section of the `/opt/trellis/etc/config.yml`](https://github.com/LD4P/sinopia_server/blob/master/trellis/etc/config.yml) file on the deployed container by setting `auth` -> `basic` -> `enabled` to `true`.
+2. `ssh` into the running Trellis container:
+  * `ssh` into the bastion host for the environment
+  * `ssh` into the trellis container
+  * Edit the [`auth` section of the `/opt/trellis/etc/config.yml`](https://github.com/LD4P/sinopia_server/blob/master/trellis/etc/config.yml) file on the deployed container by setting `auth` -> `basic` -> `enabled` to `true`.
     * _QUESTION_:  does this require a restart of the container to get picked up?  If so, maybe better to edit the corresponding environment variable (via shortlived terraform change? AWS console?) that the config file pays attention to (`TRELLIS_AUTH_BASIC_ENABLED`), and then restart?
-  4. Update `/opt/trellis/etc/users.auth` to include a new admin user (don't enable the commented out users!).  The username can be whatever you'd like.  The password should be something secure (e.g. a 20 character random string).  Finally, the WebID should the _old_ WebID that corresponded to the `COGNITO_ADMIN_USER` username before the pool was re-built (see user backup lists, more on those below).  The old WebID is used because that is what the ACL we're about to re-write still contains.  E.g.: `tempAdmin : 20randomcharacterzzz : https://cognito-idp.us-west-2.amazonaws.com/us-west-2_abc1de234/abcd1234-e56f-78ab-cd90-123456efabcd`
+  * Update `/opt/trellis/etc/users.auth` to include a new admin user (don't enable the commented out users!).  The username can be whatever you'd like.  The password should be something secure (e.g. a 20 character random string).  Finally, the WebID should the _old_ WebID that corresponded to the `COGNITO_ADMIN_USER` username before the pool was re-built (see user backup lists, more on those below).  The old WebID is used because that is what the ACL we're about to re-write still contains.  E.g.: `tempAdmin : 20randomcharacterzzz : https://cognito-idp.us-west-2.amazonaws.com/us-west-2_abc1de234/abcd1234-e56f-78ab-cd90-123456efabcd`
     * Per communication with @acoburn during past WebAC troubleshooting:  "If you make changes to that file, you don't need to restart Trellis."
 3. `PATCH` the root trellis ACL by `curl`ing against `TRELLISHOST/?ext=acl` (where `TRELLISHOST` is an actual reachable hostname or IP address), specifying
-  a. The user name and password for the temp admin user you just created under the old WebID.
-  b. The sparql seen [here](https://github.com/LD4P/sinopia_acl/blob/master/fixtureWAC/rootWAC.sparql.mustache), except replace the `{{{adminAgents}}}` placeholder with `</#control> acl:agent <NEW_WEB_ID_FOR_THE_COGNITO_ADMIN_USER>` (where `NEW_WEB_ID_FOR_THE_COGNITO_ADMIN_USER` is the actual WebID URL for the user you created in step 1 of this "Restoring admin access" section).  _Note_: your new temp admin user will lose control access because the first thing in that sparql is `DELETE WHERE { ?s ?p ?o };` -- you can omit this if you're worried about locking that user out.  See also https://github.com/LD4P/sinopia_server/wiki/Draft-Notes-for-Sinopia-Server-API-Spec#update-acl-permissions-on-base-container and https://github.com/LD4P/sinopia_acl/blob/master/fixtureWAC/rootWAC.sparql.mustache (normally called by https://github.com/LD4P/sinopia_acl/blob/master/src/populateEmptyTrellis.js)
+  * The user name and password for the temp admin user you just created under the old WebID.
+  * The sparql seen [here](https://github.com/LD4P/sinopia_acl/blob/master/fixtureWAC/rootWAC.sparql.mustache), except replace the `{{{adminAgents}}}` placeholder with `</#control> acl:agent <NEW_WEB_ID_FOR_THE_COGNITO_ADMIN_USER>` (where `NEW_WEB_ID_FOR_THE_COGNITO_ADMIN_USER` is the actual WebID URL for the user you created in step 1 of this "Restoring admin access" section).  _Note_: your new temp admin user will lose control access because the first thing in that sparql is `DELETE WHERE { ?s ?p ?o };` -- you can omit this if you're worried about locking that user out.  See also https://github.com/LD4P/sinopia_server/wiki/Draft-Notes-for-Sinopia-Server-API-Spec#update-acl-permissions-on-base-container and https://github.com/LD4P/sinopia_acl/blob/master/fixtureWAC/rootWAC.sparql.mustache (normally called by https://github.com/LD4P/sinopia_acl/blob/master/src/populateEmptyTrellis.js)
 4. Run the `sinopia_acl` container so that the permissions for the root ACL can be re-created fully in Trellis.  This should now be possible because the Cognito user running the `sinopia_acl` script's updates should have been re-created in step 1, and should have been given control access on the root container's ACL in step 3 (bootstrapped via the user that was added in step 2).  Note that the other admin users' Cognito accounts will still need to be re-created (list [here](https://github.com/LD4P/sinopia_acl/blob/master/config/default.js#L7-L19), see also "Rebuilding the user list" section below).
 5. `ssh` into the running Trellis container again, and back out of the changes in step 2
-  a. Edit the [`auth` section of the `/opt/trellis/etc/config.yml`](https://github.com/LD4P/sinopia_server/blob/master/trellis/etc/config.yml) file on the deployed container by setting `auth` -> `basic` -> `enabled` to `false` (or re-disable using the container env var that the configs look for, if that's how you enabled).
-  b. Remove the entry you added to `/opt/trellis/etc/users.auth` (which should once again have no active entries).
+  * Edit the [`auth` section of the `/opt/trellis/etc/config.yml`](https://github.com/LD4P/sinopia_server/blob/master/trellis/etc/config.yml) file on the deployed container by setting `auth` -> `basic` -> `enabled` to `false` (or re-disable using the container env var that the configs look for, if that's how you enabled).
+  * Remove the entry you added to `/opt/trellis/etc/users.auth` (which should once again have no active entries).
 
 Known issue -- may be surmountable by running `sinopia_acl` locally and tweaking invocation as needed, instead of running container in AWS infrastructure.  Or, we could finish addressing that issue.  May depend on how much warning we have that this is coming and whether we have time to fix the below issue first.
 * not successfully updating admin user list:  https://github.com/LD4P/sinopia_acl/issues/83
